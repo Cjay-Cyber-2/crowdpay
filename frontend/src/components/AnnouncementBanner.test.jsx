@@ -43,7 +43,7 @@ describe('AnnouncementBanner', () => {
     render(<AnnouncementBanner />);
 
     expect(await screen.findByText('Payments are temporarily delayed')).toBeInTheDocument();
-    expect(screen.queryByText('General maintenance')).not.toBeInTheDocument();
+    expect(screen.queryByText(/* i18n-ignore */ 'General maintenance')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /details/i })).toHaveAttribute(
       'href',
       'https://status.example.com/incidents/1'
