@@ -1,17 +1,18 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import TeamCampaignsSection from '../TeamCampaignsSection';
 import { apiClient } from '../../services/api';
 
-jest.mock('../../services/api', () => ({
+vi.mock('../../services/api', () => ({
   apiClient: {
-    get: jest.fn(),
-    post: jest.fn(),
-    delete: jest.fn(),
+    get: vi.fn(),
+    post: vi.fn(),
+    delete: vi.fn(),
   },
 }));
 
-jest.mock('react-i18next', () => ({
+vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key) => key,
   }),
@@ -19,10 +20,10 @@ jest.mock('react-i18next', () => ({
 
 describe('TeamCampaignsSection candidates retry', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
-  test('renders retryable error when candidate load fails and succeeds on retry', async () => {
+  it('renders retryable error when candidate load fails and succeeds on retry', async () => {
     apiClient.get.mockImplementation((url) => {
       if (url.includes('/team')) {
         return Promise.resolve({
