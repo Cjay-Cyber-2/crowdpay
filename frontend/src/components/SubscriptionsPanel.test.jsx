@@ -100,7 +100,9 @@ describe('SubscriptionsPanel', () => {
     expect(screen.getByText('Network error on refresh')).toBeInTheDocument();
 
     // Mock successful refresh on retry
-    api.getMySubscriptions.mockResolvedValueOnce({ subscriptions: [{ ...subscription, status: 'cancelled' }] });
+    api.getMySubscriptions.mockResolvedValueOnce({
+      subscriptions: [{ ...subscription, status: 'cancelled' }],
+    });
 
     fireEvent.click(screen.getByRole('button', { name: 'Retry refresh' }));
 

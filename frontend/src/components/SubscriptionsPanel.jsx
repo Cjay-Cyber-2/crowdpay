@@ -145,8 +145,7 @@ export default function SubscriptionsPanel() {
   // Cancellation summaries live here so they survive the refresh that follows a cancel.
   const [cancellations, setCancellations] = useState({});
 
-  const load = useCallback(
-    () => {
+  const load = useCallback(() => {
       setError('');
       return api
         .getMySubscriptions()
@@ -157,9 +156,7 @@ export default function SubscriptionsPanel() {
         })
         .catch((err) => setError(err.message || 'Could not load subscriptions'))
         .finally(() => setLoading(false));
-    },
-    []
-  );
+  }, []);
 
   useEffect(() => {
     load();
@@ -183,9 +180,22 @@ export default function SubscriptionsPanel() {
   return (
     <div style={{ display: 'grid', gap: '0.75rem' }}>
       {error && (
-        <div className="alert alert--error" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
+        <div
+          className="alert alert--error"
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '1rem',
+          }}
+        >
           <span>{error}</span>
-          <button type="button" className="btn-secondary" onClick={load} style={{ fontSize: '0.82rem', padding: '0.3rem 0.8rem' }}>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={load}
+            style={{ fontSize: '0.82rem', padding: '0.3rem 0.8rem' }}
+          >
             Retry refresh
           </button>
         </div>

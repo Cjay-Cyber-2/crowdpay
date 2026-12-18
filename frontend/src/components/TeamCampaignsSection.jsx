@@ -292,7 +292,13 @@ export default function TeamCampaignsSection({ campaignId, canManage }) {
           )}
           {candidatesError ? (
             <div
-              style={{ fontSize: '0.8rem', color: 'var(--color-danger, #b00)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+              style={{
+                fontSize: '0.8rem',
+                color: 'var(--color-danger, #b00)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+              }}
               data-testid="team-candidates-error"
             >
               <span>{candidatesError}</span>

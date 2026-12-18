@@ -23,11 +23,24 @@ describe('TeamCampaignsSection candidates retry', () => {
       if (url.includes('/team')) {
         return Promise.resolve({
           data: {
-            totals: { raised_amount: 0, target_amount: 100, member_count: 1, progress_percent: 0 },
+            totals: {
+              raised_amount: 0,
+              target_amount: 100,
+              member_count: 1,
+              progress_percent: 0,
+            },
             members: [
-              { id: 'parent-1', title: 'Parent', role: 'owner', raised_amount: 0, target_amount: 100, progress_percent: 0, asset_type: 'SOL' }
-            ]
-          }
+              {
+                id: 'parent-1',
+                title: 'Parent',
+                role: 'owner',
+                raised_amount: 0,
+                target_amount: 100,
+                progress_percent: 0,
+                asset_type: 'SOL',
+              },
+            ],
+          },
         });
       }
       if (url.includes('/campaigns/mine')) {
@@ -47,16 +60,29 @@ describe('TeamCampaignsSection candidates retry', () => {
       if (url.includes('/team')) {
         return Promise.resolve({
           data: {
-            totals: { raised_amount: 0, target_amount: 100, member_count: 1, progress_percent: 0 },
+            totals: {
+              raised_amount: 0,
+              target_amount: 100,
+              member_count: 1,
+              progress_percent: 0,
+            },
             members: [
-              { id: 'parent-1', title: 'Parent', role: 'owner', raised_amount: 0, target_amount: 100, progress_percent: 0, asset_type: 'SOL' }
-            ]
-          }
+              {
+                id: 'parent-1',
+                title: 'Parent',
+                role: 'owner',
+                raised_amount: 0,
+                target_amount: 100,
+                progress_percent: 0,
+                asset_type: 'SOL',
+              },
+            ],
+          },
         });
       }
       if (url.includes('/campaigns/mine')) {
         return Promise.resolve({
-          data: { campaigns: [{ id: 'child-1', title: 'My Other Campaign' }] }
+          data: { campaigns: [{ id: 'child-1', title: 'My Other Campaign' }] },
         });
       }
       return Promise.reject(new Error('Unknown'));
