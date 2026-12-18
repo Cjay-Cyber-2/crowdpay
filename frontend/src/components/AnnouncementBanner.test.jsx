@@ -42,7 +42,7 @@ describe('AnnouncementBanner', () => {
 
     render(<AnnouncementBanner />);
 
-    expect(await screen.findByText('Payments are temporarily delayed')).toBeInTheDocument();
+    expect(await screen.findByText(/* i18n-ignore */ 'Payments are temporarily delayed')).toBeInTheDocument();
     expect(screen.queryByText(/* i18n-ignore */ 'General maintenance')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /details/i })).toHaveAttribute(
       'href',
@@ -65,21 +65,21 @@ describe('AnnouncementBanner', () => {
 
     render(<AnnouncementBanner />);
 
-    expect(await screen.findByText('Critical system notice')).toBeInTheDocument();
+    expect(await screen.findByText(/* i18n-ignore */ 'Critical system notice')).toBeInTheDocument();
 
     // 1. Initial/subsequent fetch failure preserves the active announcement
     api.getActiveAnnouncements.mockRejectedValueOnce(new Error(/* i18n-ignore */ 'Network error'));
     await act(async () => {
       vi.advanceTimersByTime(60_000);
     });
-    expect(screen.getByText('Critical system notice')).toBeInTheDocument();
+    expect(screen.getByText(/* i18n-ignore */ 'Critical system notice')).toBeInTheDocument();
 
     // 2. Successful empty response clears the announcement
     api.getActiveAnnouncements.mockResolvedValueOnce([]);
     await act(async () => {
       vi.advanceTimersByTime(60_000);
     });
-    expect(screen.queryByText('Critical system notice')).not.toBeInTheDocument();
+    expect(screen.queryByText(/* i18n-ignore */ 'Critical system notice')).not.toBeInTheDocument();
   });
 
   it('persists dismissal until the message changes', async () => {
@@ -102,24 +102,24 @@ describe('AnnouncementBanner', () => {
     api.getActiveAnnouncements.mockResolvedValue([
       {
         id: 'ann-1',
-        message: 'Scheduled maintenance',
+        message: /* i18n-ignore */ 'Scheduled maintenance',
         severity: 'warning',
       },
     ]);
     render(<AnnouncementBanner />);
     await waitFor(() => expect(api.getActiveAnnouncements).toHaveBeenCalledTimes(2));
-    expect(screen.queryByText('Scheduled maintenance')).not.toBeInTheDocument();
+    expect(screen.queryByText(/* i18n-ignore */ 'Scheduled maintenance')).not.toBeInTheDocument();
 
     unmount();
     api.getActiveAnnouncements.mockResolvedValue([
       {
         id: 'ann-1',
-        message: 'Scheduled maintenance updated',
+        message: /* i18n-ignore */ 'Scheduled maintenance updated',
         severity: 'warning',
       },
     ]);
     render(<AnnouncementBanner />);
-    expect(await screen.findByText('Scheduled maintenance updated')).toBeInTheDocument();
+    expect(await screen.findByText(/* i18n-ignore */ 'Scheduled maintenance updated')).toBeInTheDocument();
   });
 
   it('polls for active announcements every 60 seconds', async () => {
