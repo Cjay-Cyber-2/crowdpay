@@ -12,11 +12,6 @@ vi.mock('../../services/api', () => ({
   },
 }));
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key) => key,
-  }),
-}));
 
 describe('TeamCampaignsSection candidates retry', () => {
   beforeEach(() => {
