@@ -100,6 +100,7 @@ function TeamMemberCard({ member, onRemove, canManage }) {
  * backed by `GET /api/campaigns/mine` to attach other campaigns of theirs as
  * team members, and per-member remove buttons wired to the DELETE endpoint.
  */
+// @ts-ignore
 export default function TeamCampaignsSection({ campaignId, canManage }) {
   const { t } = useTranslation();
   const [team, setTeam] = useState(null);

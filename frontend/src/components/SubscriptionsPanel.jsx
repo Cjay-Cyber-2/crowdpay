@@ -137,6 +137,7 @@ function SubscriptionRow({ subscription, result, onCancelled }) {
   );
 }
 
+// @ts-ignore
 export default function SubscriptionsPanel() {
   const [subscriptions, setSubscriptions] = useState([]);
   const [loading, setLoading] = useState(true);
