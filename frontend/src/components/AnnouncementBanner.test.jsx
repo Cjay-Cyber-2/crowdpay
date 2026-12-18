@@ -94,9 +94,9 @@ describe('AnnouncementBanner', () => {
     const user = userEvent.setup();
     const { unmount } = render(<AnnouncementBanner />);
 
-    expect(await screen.findByText('Scheduled maintenance')).toBeInTheDocument();
+    expect(await screen.findByText(/* i18n-ignore */ 'Scheduled maintenance')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /dismiss announcement/i }));
-    expect(screen.queryByText('Scheduled maintenance')).not.toBeInTheDocument();
+    expect(screen.queryByText(/* i18n-ignore */ 'Scheduled maintenance')).not.toBeInTheDocument();
 
     unmount();
     api.getActiveAnnouncements.mockResolvedValue([
