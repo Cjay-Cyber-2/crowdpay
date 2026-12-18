@@ -149,7 +149,11 @@ export default function SubscriptionsPanel() {
       setError('');
       return api
         .getMySubscriptions()
-        .then((data) => setSubscriptions(data.subscriptions || []))
+        .then((data) => {
+          if (data && data.subscriptions) {
+            setSubscriptions(data.subscriptions);
+          }
+        })
         .catch((err) => setError(err.message || 'Could not load subscriptions'))
         .finally(() => setLoading(false));
     },
