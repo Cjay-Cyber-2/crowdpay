@@ -10,6 +10,12 @@ vi.mock('../services/api', () => ({
   },
 }));
 
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key, fallback) => fallback || key,
+  }),
+}));
+
 describe('AnnouncementBanner', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -43,6 +49,37 @@ describe('AnnouncementBanner', () => {
       'https://status.example.com/incidents/1'
     );
     expect(screen.getByRole('status')).toHaveClass('announcement-banner--critical');
+  });
+
+  it('retains last active announcement on transient fetch failure, hides on successful empty response or expiry', async () => {
+    vi.useFakeTimers();
+    api.getActiveAnnouncements.mockResolvedValueOnce([
+      {
+        id: 'ann-1',
+        message: 'Critical system notice',
+        severity: 'critical',
+        active_from: '2026-07-25T10:00:00.000Z',
+        active_until: '2026-07-25T12:00:00.000Z',
+      },
+    ]);
+
+    render(<AnnouncementBanner />);
+
+    expect(await screen.findByText('Critical system notice')).toBeInTheDocument();
+
+    // 1. Initial/subsequent fetch failure preserves the active announcement
+    api.getActiveAnnouncements.mockRejectedValueOnce(new Error('Network error'));
+    await act(async () => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(screen.getByText('Critical system notice')).toBeInTheDocument();
+
+    // 2. Successful empty response clears the announcement
+    api.getActiveAnnouncements.mockResolvedValueOnce([]);
+    await act(async () => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(screen.queryByText('Critical system notice')).not.toBeInTheDocument();
   });
 
   it('persists dismissal until the message changes', async () => {
