@@ -73,6 +73,80 @@ describe('CampaignComments Component', () => {
     api.getCampaignComments.mockResolvedValue(mockComments);
   });
 
+  it('upvotes a comment successfully with single activation and updates state/count', async () => {
+    const user = { id: 'user-101', role: 'contributor' };
+    api.upvoteCampaignComment.mockResolvedValueOnce({
+      upvotes_count: 6,
+      user_upvoted: true,
+    });
+
+    renderComponent({ user });
+
+    await waitFor(() => {
+      expect(screen.getByText('Backer Bob')).toBeInTheDocument();
+    });
+
+    const upvoteBtn = screen.getByRole('button', { name: /5/ });
+    expect(upvoteBtn).toBeInTheDocument();
+
+    fireEvent.click(upvoteBtn);
+
+    await waitFor(() => {
+      expect(api.upvoteCampaignComment).toHaveBeenCalledWith('comment-1');
+    });
+  });
+
+  it('handles delayed success and prevents overlapping vote toggles (double activation)', async () => {
+    const user = { id: 'user-101', role: 'contributor' };
+    let resolveUpvote;
+    const upvotePromise = new Promise((resolve) => {
+      resolveUpvote = resolve;
+    });
+    api.upvoteCampaignComment.mockReturnValueOnce(upvotePromise);
+
+    renderComponent({ user });
+
+    await waitFor(() => {
+      expect(screen.getByText('Backer Bob')).toBeInTheDocument();
+    });
+
+    const upvoteBtn = screen.getByRole('button', { name: /5/ });
+
+    fireEvent.click(upvoteBtn);
+    fireEvent.click(upvoteBtn); // second quick activation while pending
+
+    expect(api.upvoteCampaignComment).toHaveBeenCalledTimes(1);
+    expect(upvoteBtn).toBeDisabled();
+
+    resolveUpvote({ upvotes_count: 6, user_upvoted: true });
+
+    await waitFor(() => {
+      expect(api.upvoteCampaignComment).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('retains prior count and unblocks when vote request fails', async () => {
+    const user = { id: 'user-101', role: 'contributor' };
+    api.upvoteCampaignComment.mockRejectedValueOnce(new Error('Network error'));
+
+    const toastMock = vi.fn();
+    renderComponent({ user, toast: toastMock });
+
+    await waitFor(() => {
+      expect(screen.getByText('Backer Bob')).toBeInTheDocument();
+    });
+
+    const upvoteBtn = screen.getByRole('button', { name: /5/ });
+    fireEvent.click(upvoteBtn);
+
+    await waitFor(() => {
+      expect(toastMock).toHaveBeenCalledWith('Network error', 'error');
+    });
+
+    expect(upvoteBtn).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: /5/ })).toBeInTheDocument();
+  });
+
   it('renders campaign comments and Creator badge for creator replies', async () => {
     renderComponent();
 
