@@ -83,7 +83,7 @@ export default function AnnouncementBanner() {
             target="_blank"
             rel="noreferrer"
           >
-            Details
+            {visibleAnnouncement.details_label || 'Details'}
           </a>
         )}
       </div>
