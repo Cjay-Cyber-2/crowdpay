@@ -42,6 +42,24 @@ describe('exchangeRateService', () => {
     Date.now = originalDateNow;
   });
 
+  it('distinguishes approximate fallback asset rates from provider observations and tracks estimated flags', async () => {
+    stubFetch(() =>
+      jsonResponse({
+        'usd-coin': { ngn: 1600 },
+        stellar: {},
+      })
+    );
+
+    const result = await getExchangeRates('NGN');
+    assert.equal(result.source, 'coingecko');
+    assert.equal(result.rates.USDC, 1600);
+    assert.equal(result.rates.USD, 1600);
+    assert.equal(result.sources.USDC, 'coingecko');
+    assert.equal(result.sources.XLM, 'fallback');
+    assert.equal(result.estimated.USDC, false);
+    assert.equal(result.estimated.XLM, true);
+  });
+
   it('fetches live rates from CoinGecko and returns approximate: true', async () => {
     const calls = stubFetch(() =>
       jsonResponse({
@@ -62,9 +80,19 @@ describe('exchangeRateService', () => {
       USD: 1650,
       XLM: 210,
     });
+    assert.deepEqual(result.sources, {
+      USDC: 'coingecko',
+      USD: 'coingecko',
+      XLM: 'coingecko',
+  });
+    assert.deepEqual(result.estimated, {
+      USDC: false,
+      USD: false,
+      XLM: false,
+    });
   });
 
-  it('derives XLM rate from USDC when CoinGecko omits stellar.ngn', async () => {
+  it('derives XLM rate from USDC when CoinGecko omits stellar.ngn and distinguishes fallback source for XLM', async () => {
     stubFetch(() =>
       jsonResponse({
         'usd-coin': { ngn: 1555 },
@@ -76,6 +104,16 @@ describe('exchangeRateService', () => {
     assert.equal(result.source, 'coingecko');
     assert.equal(result.rates.USDC, 1555);
     assert.equal(result.rates.XLM, 155.5);
+    assert.deepEqual(result.sources, {
+      USDC: 'coingecko',
+      USD: 'coingecko',
+      XLM: 'fallback',
+    });
+    assert.deepEqual(result.estimated, {
+      USDC: false,
+      USD: false,
+      XLM: true,
+    });
   });
 
   it('falls back to open.er-api.com when CoinGecko fails or returns invalid data', async () => {

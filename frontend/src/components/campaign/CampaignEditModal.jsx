@@ -26,6 +26,7 @@ export default function CampaignEditModal({
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const originalDeadlineRef = useRef('');
 
   // Translations state
   const [translations, setTranslations] = useState([]);
@@ -37,10 +38,12 @@ export default function CampaignEditModal({
 
   useEffect(() => {
     if (isOpen && campaign) {
+      const formattedDeadline = campaign.deadline ? campaign.deadline.split('T')[0] : '';
+      originalDeadlineRef.current = formattedDeadline;
       setFormData({
         title: campaign.title || '',
         description: campaign.description || '',
-        deadline: campaign.deadline ? campaign.deadline.split('T')[0] : '',
+        deadline: formattedDeadline,
         target_amount: campaign.target_amount !== undefined ? String(campaign.target_amount) : '',
       });
       setError('');
@@ -164,11 +167,12 @@ export default function CampaignEditModal({
       setError('Description must be at most 1000 characters');
       return;
     }
-    if (formData.deadline) {
-      const deadlineDate = new Date(formData.deadline);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      deadlineDate.setHours(0, 0, 0, 0);
+    const originalDeadline = campaign.deadline ? campaign.deadline.split('T')[0] : '';
+    if (formData.deadline !== originalDeadline && formData.deadline) {
+      const [y, m, d] = formData.deadline.split('-').map(Number);
+      const deadlineDate = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       if (deadlineDate < today) {
         setError('Deadline cannot be in the past');
         return;

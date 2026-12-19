@@ -86,6 +86,7 @@ export default function AnnouncementBanner() {
             rel="noreferrer"
           >
             {visibleAnnouncement.details_label || t('announcement.details', 'Details')}
+            {t('common.details', 'Details')}
           </a>
         )}
       </div>

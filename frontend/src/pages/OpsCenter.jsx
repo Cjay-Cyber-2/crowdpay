@@ -25,6 +25,7 @@ export default function OpsCenter() {
 
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [isStale, setIsStale] = useState(false);
   const [healthData, setHealthData] = useState(null);
   const [incidents, setIncidents] = useState([]);
   const [incidentTab, setIncidentTab] = useState('open'); // 'open' | 'resolved'
@@ -75,6 +76,45 @@ export default function OpsCenter() {
     [apiKey]
   );
 
+  const loadDashboardData = useCallback(async (isRefresh = false) => {
+    if (!apiKey) return;
+    if (isRefresh) setRefreshing(true);
+    else setLoading(true);
+
+    try {
+      // 1. Health data
+      const healthRes = await fetchWithAuth(`/api/ops/health${isRefresh ? '?fresh=true' : ''}`);
+      if (!healthRes.ok) throw new Error(`Failed to fetch operations data (HTTP ${healthRes.status}).`);
+      const hJson = await healthRes.json();
+
+      // 2. Open Incidents
+      const openIncRes = await fetchWithAuth('/api/ops/incidents?status=open');
+      if (!openIncRes.ok) throw new Error(`Failed to fetch operations data (HTTP ${openIncRes.status}).`);
+      const incJson = await openIncRes.json();
+
+      // 3. Resolved Incidents
+      const resIncRes = await fetchWithAuth('/api/ops/incidents?status=resolved&limit=10');
+      if (!resIncRes.ok) throw new Error(`Failed to fetch operations data (HTTP ${resIncRes.status}).`);
+      const resJson = await resIncRes.json();
+
+      // 4. Wallet audit
+      const auditRes = await fetchWithAuth('/api/ops/campaigns/wallet-audit');
+      if (!auditRes.ok) throw new Error(`Failed to fetch operations data (HTTP ${auditRes.status}).`);
+      const aJson = await auditRes.json();
+
+      setHealthData(hJson.data);
+      setIncidents(incJson.incidents || []);
+      setResolvedIncidents(resJson.incidents || []);
+      setWalletAudit(aJson.wallets || []);
+      setIsStale(false);
+      setErrorMsg('');
+    } catch (err) {
+      setIsStale(true);
+      if (err.message === 'UNAUTHORIZED_OPS') {
+        setAuthError('Authentication failed: Invalid OPS_API_KEY.');
+        setApiKey('');
+      } else {
+        setErrorMsg(err.message || 'Failed to fetch operations data.');
   const loadDashboardData = useCallback(
     async (isRefresh = false) => {
       if (!apiKey) return;
@@ -335,6 +375,11 @@ export default function OpsCenter() {
       </div>
 
       {errorMsg && <div style={styles.errorAlert}>{errorMsg}</div>}
+      {isStale && (
+        <div style={styles.errorAlert} role="status">
+          Showing the last successful dashboard data; the latest refresh failed.
+        </div>
+      )}
 
       {/* Main Health Score Gauge & Top Stats */}
       <div style={styles.overviewGrid}>
